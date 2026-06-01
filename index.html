@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester Pass Calculator - USTHB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e14;
+            --bg-secondary: #13171f;
+            --bg-card: #1a1f2e;
+            --accent-primary: #00d9ff;
+            --accent-secondary: #7c3aed;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --text-primary: #e8eaed;
+            --text-secondary: #9ca3af;
+            --border: #2d3748;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --gradient-error: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Darker Grotesque', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(at 20% 10%, rgba(102, 126, 234, 0.08) 0px, transparent 50%),
+                radial-gradient(at 80% 90%, rgba(118, 75, 162, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(0, 217, 255, 0.03) 0px, transparent 50%);
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.25rem; }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            position: relative;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 50%;
+            transform: translateX(-50%);
+            width: 120px; height: 2px;
+            background: var(--gradient-1);
+        }
+
+        h1 {
+            font-size: 3.5rem; font-weight: 900; margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.2rem; color: var(--text-secondary); font-weight: 600;
+            font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em;
+        }
+
+        .controls {
+            display: flex; gap: 0.75rem; flex-wrap: wrap;
+            margin-bottom: 0; justify-content: center;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem; border: none; border-radius: 8px;
+            font-family: 'Darker Grotesque', sans-serif; font-size: 1.1rem;
+            font-weight: 700; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            position: relative; overflow: hidden;
+        }
+
+        button::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 0; height: 0; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:hover::before { width: 300px; height: 300px; }
+        button span { position: relative; z-index: 1; }
+
+        .btn-primary { background: var(--gradient-1); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4); }
+
+        .btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 2px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--accent-primary); transform: translateY(-2px); }
+
+        .btn-success { background: var(--gradient-success); color: white; box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3); }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4); }
+
+        .btn-danger { background: var(--gradient-error); color: white; }
+        .btn-danger:hover { transform: translateY(-2px); }
+
+        .btn-add-subject {
+            background: none;
+            border: 1.5px dashed var(--accent-primary);
+            color: var(--accent-primary);
+            border-radius: 8px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            opacity: 0.7;
+            transition: opacity 0.2s, background 0.2s;
+        }
+        .btn-add-subject:hover { opacity: 1; background: rgba(0, 217, 255, 0.06); transform: none; }
+        .btn-add-subject::before { display: none; }
+
+        #subjects-container { display: grid; gap: 1rem; margin-bottom: 0; }
+
+        .subject-card {
+            background: var(--bg-card); border: 2px solid var(--border);
+            border-radius: 12px; padding: 1.5rem;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 3px; background: var(--gradient-1); opacity: 0; transition: opacity 0.3s ease;
+        }
+
+        .subject-card:hover { border-color: var(--accent-primary); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 217, 255, 0.1); }
+        .subject-card:hover::before { opacity: 1; }
+
+        .subject-header { display: flex; justify-content: flex-start; margin-bottom: 1rem; }
+
+        .subject-number { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent-primary); font-weight: 600; }
+
+        .subject-inputs { display: flex; gap: 1rem; align-items: flex-end; }
+
+        .input-group { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; }
+        .input-group:first-child { flex: 2; }
+
+        label {
+            font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);
+            text-transform: uppercase; letter-spacing: 0.05em;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        input {
+            padding: 0.75rem; background: var(--bg-secondary);
+            border: 2px solid var(--border); border-radius: 8px;
+            color: var(--text-primary); font-size: 1rem;
+            font-family: 'Darker Grotesque', sans-serif; transition: all 0.3s ease;
+            height: 48px;
+        }
+
+        input:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1); }
+
+        input.predicted {
+            background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.1) 100%);
+            border-color: var(--success); color: var(--success); font-weight: 700;
+        }
+
+        .grade-note {
+            font-size: 0.75rem; color: var(--success); margin-top: 0.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            opacity: 0; animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        #result {
+            margin-top: 1.5rem; padding: 1.75rem; background: var(--bg-card);
+            border-radius: 12px; border: 2px solid var(--border);
+            display: none; animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        #result.success { border-color: var(--success); background: linear-gradient(135deg, rgba(17, 153, 142, 0.1) 0%, rgba(56, 239, 125, 0.05) 100%); }
+        #result.error { border-color: var(--error); background: linear-gradient(135deg, rgba(235, 51, 73, 0.1) 0%, rgba(244, 92, 67, 0.05) 100%); }
+
+        .result-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .result-average { font-size: 3rem; font-weight: 900; font-family: 'JetBrains Mono', monospace; margin: 1rem 0; }
+        .result-message { font-size: 1.2rem; line-height: 1.8; }
+
+        .persistence-controls { display: flex; gap: 0.75rem; justify-content: center; margin-bottom: 2rem; flex-wrap: wrap; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            .subtitle { font-size: 1rem; }
+
+            /* Subject card inputs wrap on small screens */
+            .subject-inputs { flex-wrap: wrap; }
+            .input-group { min-width: 120px; }
+
+            /* Main action controls stack and fill width */
+            .controls { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+            .controls > button { width: 100%; }
+
+            /* Top save/load bar stacks and fills width */
+            .persistence-controls { flex-direction: column; align-items: stretch; gap: 0.6rem; margin-bottom: 1.5rem; }
+            .persistence-controls > button { width: 100%; }
+
+            /* Config number inputs stay centered and don't stretch */
+            .controls .input-group { max-width: 100% !important; width: 100%; }
+
+            /* Save modal: stack input above button */
+            .save-name-row { flex-direction: column; align-items: stretch; }
+            .save-name-row .input-group { width: 100%; flex: none; }
+            .save-name-row button { width: 100%; }
+
+            /* Confirm modal buttons stay auto-sized and right-aligned */
+            .confirm-actions { justify-content: flex-end; }
+            .confirm-actions button { width: auto; }
+
+            /* Modal close button stays compact */
+            .modal-close { width: auto; }
+
+            /* Save-item action buttons stay compact */
+            .btn-load, .btn-delete-save { width: auto; }
+        }
+
+        .loading {
+            display: inline-block; width: 20px; height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%; border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ── Modal overlay ── */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+        .modal {
+            background: var(--bg-card); border: 2px solid var(--border);
+            border-radius: 16px; padding: 2rem; width: 100%; max-width: 520px;
+            margin: 1rem; position: relative;
+            transform: translateY(20px); transition: transform 0.25s ease;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+        }
+
+        .modal-overlay.open .modal { transform: translateY(0); }
+
+        .modal-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: 1.5rem; padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-icon { font-size: 1.4rem; }
+
+        .modal-title {
+            font-size: 1.3rem; font-weight: 900; letter-spacing: -0.01em;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .modal-close {
+            margin-left: auto; background: none; border: none;
+            color: var(--text-secondary); font-size: 1.4rem; cursor: pointer;
+            padding: 0.2rem 0.4rem; border-radius: 4px; line-height: 1;
+            transition: color 0.2s;
+        }
+        .modal-close:hover { color: var(--text-primary); }
+
+        /* Save modal */
+        .save-name-row { display: flex; gap: 0.75rem; align-items: flex-end; }
+        .save-name-row .input-group { flex: 1; }
+        .save-name-row button { flex-shrink: 0; align-self: flex-end; height: 48px; padding: 0 1.25rem; }
+
+        /* Saves list */
+        .saves-list { display: flex; flex-direction: column; gap: 0.75rem; max-height: 360px; overflow-y: auto; }
+
+        .save-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            background: var(--bg-secondary); border: 1.5px solid var(--border);
+            border-radius: 10px; padding: 0.9rem 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .save-item:hover { border-color: var(--accent-primary); box-shadow: 0 0 0 1px rgba(0,217,255,0.15); }
+
+        .save-item-info { flex: 1; min-width: 0; }
+
+        .save-item-name {
+            font-weight: 700; font-size: 1.05rem;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .save-item-meta {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+            color: var(--text-secondary); margin-top: 0.15rem;
+        }
+
+        .save-item-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+        .btn-load {
+            background: var(--gradient-1); color: white;
+            border: none; border-radius: 6px;
+            padding: 0.4rem 0.9rem; font-size: 0.85rem;
+            font-family: 'Darker Grotesque', sans-serif; font-weight: 700;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+        .btn-load:hover { opacity: 0.85; transform: translateY(-1px); }
+
+        .btn-delete-save {
+            background: none; border: 1.5px solid var(--border);
+            border-radius: 6px; padding: 0.4rem 0.6rem;
+            color: var(--text-secondary); font-size: 0.9rem;
+            cursor: pointer; transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-delete-save:hover { border-color: var(--error); color: var(--error); }
+
+        .saves-empty {
+            text-align: center; padding: 2.5rem 1rem;
+            color: var(--text-secondary); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px);
+            background: var(--bg-card); border: 1.5px solid var(--border);
+            border-radius: 10px; padding: 0.8rem 1.4rem;
+            font-weight: 700; font-size: 1rem;
+            display: flex; align-items: center; gap: 0.6rem;
+            z-index: 2000; box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+            opacity: 0;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--error); }
+
+        /* Confirm dialog inside modal */
+        .confirm-body { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 1.5rem; line-height: 1.6; }
+        .confirm-name { color: var(--text-primary); font-weight: 700; }
+        .confirm-actions { display: flex; gap: 0.75rem; justify-content: flex-end; }
+
+        .modal-loading {
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.75rem; padding: 2rem; color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>SEMESTER PASS</h1>
+        <div class="subtitle">Required Grade Calculator</div>
+    </header>
+
+    <div class="persistence-controls">
+        <button class="btn-success" onclick="openSaveModal()"><span>💾 Save Configuration</span></button>
+        <button class="btn-primary" onclick="openLoadModal()"><span>📂 Saved Configurations</span></button>
+    </div>
+
+    <div class="controls" style="margin-bottom: 1.5rem;">
+        <div class="input-group" style="max-width: 200px;">
+            <label style="text-align: center;">Number of Subjects</label>
+            <input type="number" id="subject-count-input" min="1" max="20" value="6" onchange="updateSubjectCount()" style="text-align: center; font-weight: 700; font-size: 1.2rem;">
+        </div>
+        <div class="input-group" style="max-width: 200px;">
+            <label style="text-align: center;">Target Average /20</label>
+            <input type="number" id="target-grade-input" min="0" max="20" step="0.01" value="10" style="text-align: center; font-weight: 700; font-size: 1.2rem;">
+        </div>
+    </div>
+
+    <div id="subjects-container"></div>
+
+    <div style="display: flex; justify-content: center; margin-top: 1.25rem; margin-bottom: 1rem;">
+        <button class="btn-add-subject" onclick="addSubjectManual()"><span>+ Add Subject</span></button>
+    </div>
+
+    <div class="controls">
+        <button class="btn-primary" onclick="calculateRequired()"><span>Calculate Required Grades</span></button>
+        <button class="btn-secondary" onclick="clearPredictions()"><span>Clear Predictions</span></button>
+        <button class="btn-secondary" onclick="resetAll()"><span>Reset All</span></button>
+    </div>
+
+    <div id="result"></div>
+</div>
+
+<!-- Save Modal -->
+<div class="modal-overlay" id="save-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-icon">💾</span>
+            <span class="modal-title">Save Configuration</span>
+            <button class="modal-close" onclick="closeModal('save-modal')">✕</button>
+        </div>
+        <div class="save-name-row">
+            <div class="input-group">
+                <label>Configuration Name</label>
+                <input type="text" id="save-name-input" placeholder='e.g. "S1 2025" or "Rattrapage"'
+                    onkeydown="if(event.key==='Enter') confirmSave()">
+            </div>
+            <button class="btn-success" onclick="confirmSave()"><span>Save</span></button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Modal -->
+<div class="modal-overlay" id="load-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-icon">📂</span>
+            <span class="modal-title">Saved Configurations</span>
+            <button class="modal-close" onclick="closeModal('load-modal')">✕</button>
+        </div>
+        <div id="saves-list-container">
+            <div class="modal-loading"><span class="loading"></span> Loading...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal" style="max-width: 420px;">
+        <div class="modal-header">
+            <span class="modal-icon">🗑️</span>
+            <span class="modal-title">Delete Configuration</span>
+        </div>
+        <div class="confirm-body">
+            Are you sure you want to delete <span class="confirm-name" id="confirm-delete-name"></span>? This cannot be undone.
+        </div>
+        <div class="confirm-actions">
+            <button class="btn-secondary" onclick="closeModal('confirm-modal')"><span>Cancel</span></button>
+            <button class="btn-danger" id="confirm-delete-btn"><span>Delete</span></button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.8.0/firebase-app.js';
+    import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, query, orderBy } from 'https://www.gstatic.com/firebasejs/12.8.0/firebase-firestore.js';
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyC_tjdcJFse7qiHEqAKEnp2QaAGKIR4jNw",
+        authDomain: "gitgud-fa649.firebaseapp.com",
+        projectId: "gitgud-fa649",
+        storageBucket: "gitgud-fa649.firebasestorage.app",
+        messagingSenderId: "538790137910",
+        appId: "1:538790137910:web:8e6c0adb250f3cc4474897"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.firebaseDB = db;
+    window.firebaseDoc = doc;
+    window.firebaseSetDoc = setDoc;
+    window.firebaseDeleteDoc = deleteDoc;
+    window.firebaseGetDocs = getDocs;
+    window.firebaseCollection = collection;
+    window.firebaseQuery = query;
+    window.firebaseOrderBy = orderBy;
+</script>
+
+<script>
+    let subjectCount = 0;
+
+    function initializeApp() {
+        updateSubjectCount();
+        // Close modals on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', e => {
+                if (e.target === overlay) closeModal(overlay.id);
+            });
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+        });
+    }
+
+    /* ── Toast ── */
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = '';
+        const icon = document.createElement('span');
+        icon.textContent = type === 'success' ? '✓' : '✗';
+        icon.style.color = type === 'success' ? 'var(--success)' : 'var(--error)';
+        toast.appendChild(icon);
+        toast.appendChild(document.createTextNode(' ' + message));
+        toast.className = `toast ${type}`;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => toast.classList.add('show'));
+        });
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    /* ── Modals ── */
+    function openModal(id) {
+        document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    /* ── Save flow ── */
+    function openSaveModal() {
+        document.getElementById('save-name-input').value = '';
+        openModal('save-modal');
+        setTimeout(() => document.getElementById('save-name-input').focus(), 100);
+    }
+
+    async function confirmSave() {
+        const saveName = document.getElementById('save-name-input').value.trim();
+        if (!saveName) {
+            document.getElementById('save-name-input').style.borderColor = 'var(--error)';
+            setTimeout(() => document.getElementById('save-name-input').style.borderColor = '', 1500);
+            return;
+        }
+
+        const subjects = [];
+        document.querySelectorAll('.subject-card').forEach(card => {
+            subjects.push({
+                name: card.querySelector('.subject-name').value.trim(),
+                coef: card.querySelector('.subject-coef').value.trim(),
+                grade: card.querySelector('.subject-grade').value.trim(),
+            });
+        });
+
+        const config = {
+            saveName,
+            subjects,
+            createdAt: new Date().toISOString(),
+            timestamp: Date.now()
+        };
+
+        try {
+            const cleanId = saveName.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').substring(0, 50);
+            const docRef = window.firebaseDoc(window.firebaseDB, 'semesterSaves', cleanId + '-' + Date.now());
+            await window.firebaseSetDoc(docRef, config);
+            closeModal('save-modal');
+            showToast(`Saved as "${saveName}"`, 'success');
+        } catch (error) {
+            console.error('Save error:', error);
+            showToast('Save failed. Check console.', 'error');
+        }
+    }
+
+    /* ── Load flow ── */
+    async function openLoadModal() {
+        openModal('load-modal');
+        const container = document.getElementById('saves-list-container');
+        container.innerHTML = '<div class="modal-loading"><span class="loading"></span> Loading...</div>';
+
+        try {
+            const q = window.firebaseQuery(
+                window.firebaseCollection(window.firebaseDB, 'semesterSaves'),
+                window.firebaseOrderBy('timestamp', 'desc')
+            );
+            const snapshot = await window.firebaseGetDocs(q);
+
+            if (snapshot.empty) {
+                container.innerHTML = '<div class="saves-empty">No saved configurations yet.</div>';
+                return;
+            }
+
+            const saves = [];
+            snapshot.forEach(doc => saves.push({ id: doc.id, ...doc.data() }));
+
+            const list = document.createElement('div');
+            list.className = 'saves-list';
+
+            saves.forEach(save => {
+                const date = new Date(save.createdAt).toLocaleDateString('en-GB', {
+                    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+                const subjectCount = save.subjects ? save.subjects.length : '?';
+
+                const item = document.createElement('div');
+                item.className = 'save-item';
+                item.innerHTML = `
+                    <div class="save-item-info">
+                        <div class="save-item-name">${escapeHtml(save.saveName)}</div>
+                        <div class="save-item-meta">${subjectCount} subjects · ${date}</div>
+                    </div>
+                    <div class="save-item-actions">
+                        <button class="btn-load" onclick="loadSave(${JSON.stringify(save).replace(/"/g, '&quot;')})">Load</button>
+                        <button class="btn-delete-save" title="Delete" onclick="promptDelete('${save.id}', '${escapeHtml(save.saveName)}')">🗑</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(list);
+        } catch (error) {
+            console.error('Load error:', error);
+            container.innerHTML = '<div class="saves-empty">Failed to load. Check console.</div>';
+        }
+    }
+
+    function loadSave(save) {
+        document.getElementById('subjects-container').innerHTML = '';
+        subjectCount = 0;
+        document.getElementById('subject-count-input').value = save.subjects.length;
+
+        save.subjects.forEach(subject => {
+            addSubject();
+            const card = document.querySelector('.subject-card:last-child');
+            card.querySelector('.subject-name').value = subject.name;
+            card.querySelector('.subject-coef').value = subject.coef;
+            card.querySelector('.subject-grade').value = subject.grade;
+        });
+
+        closeModal('load-modal');
+        showToast(`Loaded "${save.saveName}"`, 'success');
+    }
+
+    /* ── Delete flow ── */
+    function promptDelete(id, name) {
+        document.getElementById('confirm-delete-name').textContent = `"${name}"`;
+        const btn = document.getElementById('confirm-delete-btn');
+        btn.onclick = () => executDelete(id, name);
+        openModal('confirm-modal');
+    }
+
+    async function executDelete(id, name) {
+        try {
+            const docRef = window.firebaseDoc(window.firebaseDB, 'semesterSaves', id);
+            await window.firebaseDeleteDoc(docRef);
+            closeModal('confirm-modal');
+            showToast(`Deleted "${name}"`, 'success');
+            openLoadModal(); // refresh list
+        } catch (error) {
+            console.error('Delete error:', error);
+            showToast('Delete failed. Check console.', 'error');
+        }
+    }
+
+    /* ── Helpers ── */
+    function escapeHtml(str) {
+        return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    /* ── Subjects ── */
+    function updateSubjectCount() {
+        const targetCount = parseInt(document.getElementById('subject-count-input').value) || 4;
+        const container = document.getElementById('subjects-container');
+        const currentCount = container.querySelectorAll('.subject-card').length;
+
+        if (targetCount > currentCount) {
+            for (let i = currentCount; i < targetCount; i++) addSubject();
+        } else if (targetCount < currentCount) {
+            const cards = container.querySelectorAll('.subject-card');
+            for (let i = currentCount - 1; i >= targetCount; i--) cards[i].remove();
+        }
+    }
+
+    function addSubject() {
+        subjectCount++;
+        const container = document.getElementById('subjects-container');
+        const card = document.createElement('div');
+        card.className = 'subject-card';
+        card.id = `subject-${subjectCount}`;
+        card.innerHTML = `
+            <div class="subject-header">
+                <div class="subject-number">SUBJECT #${subjectCount}</div>
+            </div>
+            <div class="subject-inputs">
+                <div class="input-group">
+                    <label>Subject Name</label>
+                    <input type="text" class="subject-name" placeholder="e.g. Mathematics">
+                </div>
+                <div class="input-group">
+                    <label>Coefficient</label>
+                    <input type="number" step="1" min="1" class="subject-coef" placeholder="e.g. 2">
+                </div>
+                <div class="input-group">
+                    <label>Grade /20</label>
+                    <input type="text" class="subject-grade" placeholder="? or 0-20">
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    }
+
+    function getSubjects() {
+        const subjects = [];
+        document.querySelectorAll('.subject-card').forEach(card => {
+            const name = card.querySelector('.subject-name').value.trim();
+            const coef = parseFloat(card.querySelector('.subject-coef').value);
+            const gradeInput = card.querySelector('.subject-grade').value.trim();
+            if (name && coef > 0) {
+                subjects.push({
+                    name, coef,
+                    grade: gradeInput === '' || gradeInput === '?' ? null : parseFloat(gradeInput),
+                    input: card.querySelector('.subject-grade'),
+                    container: card.querySelector('.input-group:last-child')
+                });
+            }
+        });
+        return subjects;
+    }
+
+    function calculateRequired() {
+        const subjects = getSubjects();
+        const resultDiv = document.getElementById('result');
+        clearPredictions();
+
+        if (subjects.length === 0) {
+            showToast('Add at least one subject with a name and coefficient.', 'error');
+            return;
+        }
+
+        const totalCoef = subjects.reduce((sum, s) => sum + s.coef, 0);
+        if (totalCoef === 0) { showToast('Total coefficient cannot be zero.', 'error'); return; }
+
+        const targetGrade = parseFloat(document.getElementById('target-grade-input').value);
+        if (isNaN(targetGrade) || targetGrade < 0 || targetGrade > 20) {
+            showToast('Target average must be between 0 and 20.', 'error');
+            return;
+        }
+
+        for (const subject of subjects) {
+            if (subject.grade !== null && (subject.grade < 0 || subject.grade > 20)) {
+                showToast(`Invalid grade for ${subject.name}. Must be 0–20.`, 'error');
+                return;
+            }
+        }
+
+        let currentSum = 0, knownCoef = 0, unknownSubjects = [];
+        subjects.forEach(s => {
+            if (s.grade !== null) { currentSum += s.grade * s.coef; knownCoef += s.coef; }
+            else unknownSubjects.push(s);
+        });
+
+        const currentAverage = knownCoef > 0 ? currentSum / knownCoef : 0;
+        const targetSum = targetGrade * totalCoef;
+        const remainingSum = targetSum - currentSum;
+        const unknownCoef = totalCoef - knownCoef;
+
+        let requiredGrade = 0, isPossible = true, message = '';
+
+        if (unknownSubjects.length === 0) {
+            const finalAverage = currentSum / totalCoef;
+            message = finalAverage >= targetGrade
+                ? `<strong>Congratulations!</strong> You've already reached your target with an average of ${finalAverage.toFixed(2)}/20.`
+                : `<strong>Unfortunately</strong>, your current average is ${finalAverage.toFixed(2)}/20. You did not reach ${targetGrade.toFixed(2)}/20.`;
+            isPossible = finalAverage >= targetGrade;
+        } else {
+            requiredGrade = remainingSum / unknownCoef;
+            if (requiredGrade > 20) {
+                isPossible = false;
+                message = `<strong>Impossible to reach ${targetGrade.toFixed(2)}/20.</strong> You would need an average of ${requiredGrade.toFixed(2)}/20 in the remaining subjects, which exceeds the maximum grade.`;
+            } else if (requiredGrade < 0) {
+                isPossible = true;
+                requiredGrade = 0;
+                message = `<strong>Already there!</strong> Your current grades are sufficient. You can score 0/20 in all remaining subjects and still reach ${targetGrade.toFixed(2)}/20.`;
+            } else {
+                isPossible = true;
+                message = `<strong>Achievable!</strong> You need an average of <strong>${requiredGrade.toFixed(2)}/20</strong> in each remaining subject to reach exactly ${targetGrade.toFixed(2)}/20.`;
+            }
+
+            if (isPossible && requiredGrade >= 0 && requiredGrade <= 20) {
+                unknownSubjects.forEach(s => {
+                    s.input.value = requiredGrade.toFixed(2);
+                    s.input.readOnly = true;
+                    s.input.classList.add('predicted');
+                    const existingNote = s.container.querySelector('.grade-note');
+                    if (existingNote) existingNote.remove();
+                    const note = document.createElement('div');
+                    note.className = 'grade-note';
+                    note.textContent = `✓ Required to reach ${targetGrade.toFixed(2)}/20`;
+                    s.container.appendChild(note);
+                });
+            }
+        }
+
+        const finalAverage = unknownSubjects.length === 0
+            ? currentSum / totalCoef
+            : (currentSum + requiredGrade * unknownCoef) / totalCoef;
+
+        resultDiv.className = isPossible ? 'success' : 'error';
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = `
+            <div class="result-title">${isPossible ? '✓' : '✗'} Calculation Result</div>
+            <div class="result-average" style="color: ${isPossible ? 'var(--success)' : 'var(--error)'}">
+                ${finalAverage.toFixed(2)}/20
+            </div>
+            <div class="result-message">${message}</div>
+            ${knownCoef > 0 ? `<div style="margin-top: 1rem; color: var(--text-secondary);">Current average (known grades): ${currentAverage.toFixed(2)}/20</div>` : ''}
+        `;
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearPredictions() {
+        document.querySelectorAll('.subject-grade.predicted').forEach(input => {
+            input.value = '?'; input.readOnly = false; input.classList.remove('predicted');
+        });
+        document.querySelectorAll('.grade-note').forEach(note => note.remove());
+    }
+
+    function resetAll() {
+        // Inline confirm via the existing confirm modal, reusing it
+        document.getElementById('confirm-delete-name').textContent = 'all grades';
+        document.querySelector('#confirm-modal .modal-title').textContent = 'Reset All Grades';
+        document.querySelector('#confirm-modal .modal-icon').textContent = '🔄';
+        document.querySelector('#confirm-modal .confirm-body').innerHTML =
+            'Reset all grades to <span class="confirm-name">"?"</span>? All entered grades will be cleared.';
+        const btn = document.getElementById('confirm-delete-btn');
+        btn.querySelector('span').textContent = 'Reset';
+        btn.onclick = () => {
+            document.querySelectorAll('.subject-grade').forEach(input => {
+                input.value = '?'; input.readOnly = false; input.classList.remove('predicted');
+            });
+            document.querySelectorAll('.grade-note').forEach(note => note.remove());
+            document.getElementById('result').style.display = 'none';
+            closeModal('confirm-modal');
+            // Restore confirm modal defaults for delete use
+            document.querySelector('#confirm-modal .modal-title').textContent = 'Delete Configuration';
+            document.querySelector('#confirm-modal .modal-icon').textContent = '🗑️';
+            document.querySelector('#confirm-modal .confirm-body').innerHTML =
+                'Are you sure you want to delete <span class="confirm-name" id="confirm-delete-name"></span>? This cannot be undone.';
+            btn.querySelector('span').textContent = 'Delete';
+        };
+        openModal('confirm-modal');
+    }
+
+    function addSubjectManual() {
+        addSubject();
+        const input = document.getElementById('subject-count-input');
+        input.value = document.querySelectorAll('.subject-card').length;
+        document.querySelector('.subject-card:last-child').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    window.addSubjectManual = addSubjectManual;
+    window.addSubject = addSubject;
+    window.calculateRequired = calculateRequired;
+    window.clearPredictions = clearPredictions;
+    window.resetAll = resetAll;
+    window.openSaveModal = openSaveModal;
+    window.openLoadModal = openLoadModal;
+    window.confirmSave = confirmSave;
+    window.loadSave = loadSave;
+    window.promptDelete = promptDelete;
+    window.closeModal = closeModal;
+
+    initializeApp();
+</script>
+</body>
+</html>
